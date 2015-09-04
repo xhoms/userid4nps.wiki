@@ -4,6 +4,7 @@ They are a set of Java classes that can be used to parse DTS-formatted accountin
 ==Features==
 
   * Parsing DTS-formatted log files. Processing only Start (“Acct-Status-Type” = 1), Interim (“Acct-Status-Type” = 3) and Stop (“Acct-Status-Type” = 2) log records
+  * Filtering capability to limit records to be processed based on user provided pattern matching
   * Buffering userID events with synch flushing to avoid PANOS API overload in peak hours
   * Support file LOG rotation by NPS as far as they are the only “.log” files in the monitored directory
   * Support deploying the main class as a Windows Service ({{{start()}}} and {{{stop()}}} methods provided)
@@ -23,6 +24,7 @@ They are a set of Java classes that can be used to parse DTS-formatted accountin
   * *defaultDomain*: (i.e. {{{corppro}}}) – Domain to be appended to each user identification provided it doesn’t already include a domain
   * *useridTimeout*: (i.e.{{{1440}}}) - Timeout (in milliseconds) for any entry send to the PANOS device
   * *npsLogDir*: (i.e. {{{C\:/tmp}}}) – Directory were the DTS-formated log files are stored
+  * *includePattern*: (i.e. .*CG-WISMB.*) - Regular expression to be matched to accept a NPS log for processing
   * *dynAddressFeature*: (i.e. {{{true | false}}}) – Set to {{{true}}} if you want IP addresses to be registered using the PANOS 6.0 dynamic address object feature
 
 ==Running uid4nps as a standalone application==
@@ -83,4 +85,3 @@ MS NPS must be configured to write accounting log records in “DTS compliant”
   * Configuration file escaped chars: The colon char (“:”) must be escaped.
   * Dual FW strategy: The application can establish individual connections with each cluster member. Only FW1 will be used for publishing as far as it is available. FW2 will only be used if FW1 becomes irresponsible falling back to FW1 when it becomes back in service. In cases of single FW or using “in-band” management strategy for the cluster, it is recommended to use the same values for fw1Url & fw2Url as well as fw1PanosKey & fw2PanosKey. If fw2Url & fw2PanosKeys are set to empty or wrong values the application will keep trying to establish connection forever logging connection warning messages.
   * NPS logs: NPS must store its logs as “.log” files into a dedicated directory (no other “.log” files from any other applications should be stored in that directory).
-  * NTFS issues on Windows 2008 Server: The connector tracks the directory where the NPS logs are stored for newer LOG files (log file rotation feature on NPS). This needs the "last modified" timestamp attribute to be updated by the OS. Unfortunately Windows 2008 Server with NTFS partition defaults not to update the attribute and the connector might fail to sense a new LOG file in the directory. The solution is to change the "NtfsDisableLastAccessUpdate" registry key to zero and reboot the server. More references at [http://blogs.technet.com/b/asiasupp/archive/2010/12/14/file-date-modified-property-are-not-updating-while-modifying-a-file-without-closing-it.aspx] and [http://technet.microsoft.com/en-us/library/cc959914.aspx]
